@@ -1,0 +1,11 @@
+body {
+    min-height: 100vh;
+}
+
+.table-hover tbody tr:hover {
+    cursor: default;
+}
+
+.font-monospace {
+    font-variant-numeric: tabular-nums;
+}

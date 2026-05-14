@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head}"></head>
+<body class="bg-light">
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container pb-5">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${successMessage}">Saved</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${errorMessage}">Error</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0">Employees</h1>
+        <a class="btn btn-primary" th:href="@{/employees/new}">Add employee</a>
+    </div>
+
+    <form id="searchForm" class="card card-body shadow-sm mb-4" method="get" th:action="@{/employees}">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-8">
+                <label for="q" class="form-label">Search</label>
+                <input type="text" class="form-control" id="q" name="q" placeholder="Name, email, department, or position"
+                       th:value="${keyword}"/>
+                <div class="form-text">Results match any of the fields above (case-insensitive).</div>
+            </div>
+            <div class="col-md-4 d-flex gap-2 flex-wrap">
+                <button type="submit" class="btn btn-outline-primary flex-grow-1">Search</button>
+                <button type="button" class="btn btn-outline-secondary flex-grow-1" id="btnClearSearch">Show all</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle" id="employeeTable">
+                    <thead class="table-light">
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Department</th>
+                        <th scope="col">Position</th>
+                        <th scope="col" class="text-end">Salary</th>
+                        <th scope="col">Hire date</th>
+                        <th scope="col">Phone</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(employees)}">
+                        <td colspan="8" class="text-center text-muted py-4">No employees found.</td>
+                    </tr>
+                    <tr th:each="e : ${employees}" th:attr="data-name=${e.fullName}">
+                        <td th:text="${e.fullName}">Name</td>
+                        <td th:text="${e.email}">email</td>
+                        <td th:text="${e.department}">Dept</td>
+                        <td th:text="${e.position}">Role</td>
+                        <td class="text-end font-monospace" th:text="${#numbers.formatDecimal(e.salary, 1, 2)}">0.00</td>
+                        <td th:text="${#temporals.format(e.hireDate, 'yyyy-MM-dd')}">2024-01-01</td>
+                        <td th:text="${e.phone != null && !#strings.isEmpty(e.phone) ? e.phone : '—'}">—</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/employees/{id}/edit(id=${e.id})}">Edit</a>
+                            <form class="d-inline" th:action="@{/employees/{id}/delete(id=${e.id})}" method="post"
+                                  onsubmit="return confirm('Delete this employee?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <p class="text-muted small mt-3 mb-0" th:text="'Showing ' + ${#lists.size(employees)} + ' record(s).'">Count</p>
+</div>
+<div th:replace="~{fragments :: scripts}"></div>
+<script th:inline="javascript">
+    $(function () {
+        $('#btnClearSearch').on('click', function () {
+            $('#q').val('');
+            window.location.href = /*[[@{/employees}]]*/ '/employees';
+        });
+        $('#employeeTable tbody tr[data-name]').hover(
+            function () {
+                $(this).addClass('table-primary');
+            },
+            function () {
+                $(this).removeClass('table-primary');
+            }
+        );
+    });
+</script>
+</body>
+</html>
